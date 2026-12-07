@@ -1,29 +1,26 @@
-import styles from './RagAnswerBody.module.css';
+import ReactMarkdown from "react-markdown";
+import styles from "./RagAnswerBody.module.css";
 
 export default function RagAnswerBody({ answer, citations = [] }) {
   return (
     <div className={styles.answer}>
-      <p className={styles.answer__text}>{answer}</p>
-
-      {citations.length > 0 ? (
-        <div className={styles.answer__citations}>
-          <p className={styles.answer__label}>Sources</p>
-          <ul className={styles.answer__list}>
-            {citations.map((citation, index) => {
-              const isObject = citation && typeof citation === 'object';
-              const chunkId = isObject ? citation.chunkId : citation;
-              const page = isObject ? citation.pageStart : null;
-              return (
-                <li key={chunkId ?? index} className={styles.answer__chip}>
-                  Chunk {chunkId ?? index + 1}
-                  {page ? ` · page ${page}` : ''}
-                </li>
-              );
-            })}
+      <div className={styles.answer__markdown}>
+        <ReactMarkdown>{answer}</ReactMarkdown>
+      </div>
+      {citations.length > 0 && (
+        <div className={styles.answer__sources}>
+          <h4>Sources</h4>
+          <ul>
+            {citations.map((citation) => (
+              <li key={`${citation.ref}-${citation.chunkIndex}`}>
+                <span className={styles.answer__reference}>
+                  [{citation.ref}]
+                </span>
+                Document excerpt · chunk {citation.chunkIndex + 1}
+              </li>
+            ))}
           </ul>
         </div>
-      ) : (
-        <p className={styles.answer__none}>No source passages were cited.</p>
       )}
     </div>
   );

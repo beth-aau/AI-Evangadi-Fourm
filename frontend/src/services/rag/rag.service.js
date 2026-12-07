@@ -1,51 +1,47 @@
-import { apiClient } from '../core/api.client.js';
-
-const RAG_BASE = '/api/rag';
+import { apiClient } from "../core/api.client.js";
 
 export const ragService = {
-  // GET /api/rag/documents (list endpoint is on the T-24 backend branch)
   async listDocuments() {
-    const { data } = await apiClient.get(`${RAG_BASE}/documents`);
-    return Array.isArray(data?.data) ? data.data : [];
+    const response = await apiClient.get("/api/rag/documents");
+    return response.data;
   },
-
-  // POST /api/rag/documents (multipart, field name "file")
-  async uploadDocument(file) {
+  async uploadPdf(file) {
     const formData = new FormData();
-    formData.append('file', file);
-    const { data } = await apiClient.post(`${RAG_BASE}/documents`, formData, {
-      // Drop the default JSON header so the browser sets the multipart boundary
-      headers: { 'Content-Type': undefined },
-      timeout: 60000,
+    formData.append("file", file);
+    const response = await apiClient.post("/api/rag/documents", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 0,
     });
-    return data.data;
+    return response.data;
   },
-
-  // POST /api/rag/documents/:documentId/query (backend reads body.question; validation reads body.query)
-  async queryDocument(documentId, question) {
-    const { data } = await apiClient.post(
-      `${RAG_BASE}/documents/${documentId}/query`,
-      { query: question, question },
+  async deleteDocument(documentId) {
+    const response = await apiClient.delete(`/api/rag/documents/${documentId}`);
+    return response.data;
+  },
+  async getDocument(documentId) {
+    const response = await apiClient.get(`/api/rag/documents/${documentId}`);
+    return response.data;
+  },
+  async searchInDocument(documentId, query) {
+    const response = await apiClient.get(
+      `/api/rag/documents/${documentId}/search`,
+      { params: { query }, timeout: 120000 },
     );
-    return data.data;
+    return response.data;
   },
-
-  // GET /api/rag/documents/:documentId/search?query=&k=  -> { results: [{ chunkId, chunkIndex, score, excerpt }] }
-  async searchDocument(documentId, query, k = 5) {
-    const { data } = await apiClient.get(`${RAG_BASE}/documents/${documentId}/search`, {
-      params: { query, k },
-    });
-    return data.data;
+  async queryDocument(documentId, query) {
+    const response = await apiClient.post(
+      `/api/rag/documents/${documentId}/query`,
+      { query },
+      { timeout: 120000 },
+    );
+    return response.data;
   },
-
-  // GET /api/rag/documents/:documentId/file -> PDF bytes. Returns a blob URL for <iframe>.
-  // Caller must URL.revokeObjectURL() the result when done.
-  async getDocumentFileUrl(documentId) {
-    const response = await apiClient.get(`${RAG_BASE}/documents/${documentId}/file`, {
-      responseType: 'blob',
-    });
-    return URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+  async fetchPdfObjectUrl(documentId) {
+    const response = await apiClient.get(
+      `/api/rag/documents/${documentId}/file`,
+      { responseType: "blob" },
+    );
+    return URL.createObjectURL(response.data);
   },
 };
-
-export default ragService;

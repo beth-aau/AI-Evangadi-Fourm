@@ -7,6 +7,7 @@ const GEMINI_EMBEDDING_MODEL =
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
+const RECOMMEND_THRESHOLD = Number(process.env.RECOMMEND_THRESHOLD) || 0.75;
 const DOCUMENT_RETRIEVAL_THRESHOLD =
   Number(process.env.DOCUMENT_RETRIEVAL_THRESHOLD) || 0.5;
 const RECOMMEND_K = Number(process.env.RECOMMEND_K) || 5;

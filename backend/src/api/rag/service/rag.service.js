@@ -2,11 +2,13 @@ import { readFile, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { PDFParse } from "pdf-parse";
 import { safeExecute } from "../../../../db/config.js";
+
 import {
   BadRequestError,
   NotFoundError,
   ServiceUnavailableError,
 } from "../../../utils/errors/index.js";
+
 import {
   calculateCosineSimilarity,
   generateQuestionEmbedding,
@@ -16,11 +18,15 @@ import {
   resolveRagStoragePath,
 } from "../config/rag.upload.config.js";
 
+
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_TEXT_MODEL =
   process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash-lite";
+
 const readNumberSetting = (name, fallback, min, max) => {
   const rawValue = process.env[name];
+  // process.env.RAG_CHUNK_CHARS
   if (rawValue === undefined || rawValue === "") return fallback;
   const value = Number(rawValue);
   return Number.isFinite(value) && value >= min && value <= max

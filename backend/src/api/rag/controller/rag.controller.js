@@ -1,4 +1,3 @@
-import { createReadStream } from "node:fs";
 import { StatusCodes } from "http-status-codes";
 import {
   createDocumentFromUploadService,
@@ -11,6 +10,7 @@ import {
 } from "../service/rag.service.js";
 
 export const createDocumentController = async (req, res, next) => {
+  // Its is to receive an uploaded PDF and initiate the document-processing operation.
   try {
     const data = await createDocumentFromUploadService({
       file: req.file,

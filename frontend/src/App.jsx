@@ -16,9 +16,6 @@ import QuestionDetail from "./pages/QuestionDetail/QuestionDetail.jsx";
 import MyQuestions from "./pages/MyQuestions/MyQuestions.jsx";
 import RagDocuments from "./pages/RagDocuments/RagDocuments.jsx";
 
-
-
-
 function App() {
   return (
     <BrowserRouter>
